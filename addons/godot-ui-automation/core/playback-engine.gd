@@ -129,7 +129,7 @@ func click(ctrl: bool = false, shift: bool = false) -> void:
 	# Press modifier keys BEFORE mouse click (mirrors real user interaction)
 	# This ensures Input.is_key_pressed() returns correct state during click processing
 	if ctrl:
-		_press_modifier_key(KEY_CTRL)
+		_press_modifier_key(Utils.get_command_or_control_keycode())
 	if shift:
 		_press_modifier_key(KEY_SHIFT)
 	await _tree.process_frame
@@ -140,7 +140,7 @@ func click(ctrl: bool = false, shift: bool = false) -> void:
 	down.pressed = true
 	down.position = pos
 	down.global_position = pos
-	down.ctrl_pressed = ctrl
+	Utils.set_command_or_control_pressed(down, ctrl)
 	down.shift_pressed = shift
 	Input.parse_input_event(down)
 
@@ -152,7 +152,7 @@ func click(ctrl: bool = false, shift: bool = false) -> void:
 	up.pressed = false
 	up.position = pos
 	up.global_position = pos
-	up.ctrl_pressed = ctrl
+	Utils.set_command_or_control_pressed(up, ctrl)
 	up.shift_pressed = shift
 	Input.parse_input_event(up)
 
@@ -162,7 +162,7 @@ func click(ctrl: bool = false, shift: bool = false) -> void:
 	if shift:
 		_release_modifier_key(KEY_SHIFT)
 	if ctrl:
-		_release_modifier_key(KEY_CTRL)
+		_release_modifier_key(Utils.get_command_or_control_keycode())
 	await _tree.process_frame
 
 	_last_click_time = Time.get_ticks_msec()
@@ -183,7 +183,7 @@ func drag_to(to: Vector2, duration: float = 0.5, hold_at_end: float = 0.0, ctrl_
 
 	# Press modifier keys before drag starts
 	if ctrl_pressed:
-		_press_modifier_key(KEY_CTRL)
+		_press_modifier_key(Utils.get_command_or_control_keycode())
 	if shift_pressed:
 		_press_modifier_key(KEY_SHIFT)
 
@@ -202,7 +202,7 @@ func drag_to(to: Vector2, duration: float = 0.5, hold_at_end: float = 0.0, ctrl_
 	down.pressed = true
 	down.position = from
 	down.global_position = from
-	down.ctrl_pressed = ctrl_pressed
+	Utils.set_command_or_control_pressed(down, ctrl_pressed)
 	down.shift_pressed = shift_pressed
 	Input.parse_input_event(down)  # Updates Input.is_mouse_button_pressed() and routes to GUI
 	await _tree.process_frame
@@ -253,7 +253,7 @@ func drag_to(to: Vector2, duration: float = 0.5, hold_at_end: float = 0.0, ctrl_
 	up.pressed = false
 	up.position = to
 	up.global_position = to
-	up.ctrl_pressed = ctrl_pressed
+	Utils.set_command_or_control_pressed(up, ctrl_pressed)
 	up.shift_pressed = shift_pressed
 	Input.parse_input_event(up)  # Updates Input.is_mouse_button_pressed() and routes to GUI
 
@@ -261,7 +261,7 @@ func drag_to(to: Vector2, duration: float = 0.5, hold_at_end: float = 0.0, ctrl_
 	if shift_pressed:
 		_release_modifier_key(KEY_SHIFT)
 	if ctrl_pressed:
-		_release_modifier_key(KEY_CTRL)
+		_release_modifier_key(Utils.get_command_or_control_keycode())
 
 	await _tree.process_frame
 	_log_action("drag_to", {"from": from, "to": to, "ctrl": ctrl_pressed, "shift": shift_pressed})
@@ -282,7 +282,7 @@ func drag_segment(from: Vector2, to: Vector2, duration: float = 0.5, ctrl_presse
 
 	# Press modifier keys before drag starts
 	if ctrl_pressed:
-		_press_modifier_key(KEY_CTRL)
+		_press_modifier_key(Utils.get_command_or_control_keycode())
 	if shift_pressed:
 		_press_modifier_key(KEY_SHIFT)
 
@@ -302,7 +302,7 @@ func drag_segment(from: Vector2, to: Vector2, duration: float = 0.5, ctrl_presse
 		down.pressed = true
 		down.position = from
 		down.global_position = from
-		down.ctrl_pressed = ctrl_pressed
+		Utils.set_command_or_control_pressed(down, ctrl_pressed)
 		down.shift_pressed = shift_pressed
 		Input.parse_input_event(down)
 		await _tree.process_frame
@@ -459,7 +459,7 @@ func double_click(ctrl: bool = false, shift: bool = false) -> void:
 
 	# Press modifier keys BEFORE double click
 	if ctrl:
-		_press_modifier_key(KEY_CTRL)
+		_press_modifier_key(Utils.get_command_or_control_keycode())
 	if shift:
 		_press_modifier_key(KEY_SHIFT)
 	await _tree.process_frame
@@ -471,7 +471,7 @@ func double_click(ctrl: bool = false, shift: bool = false) -> void:
 		down.double_click = (i == 1)
 		down.position = pos
 		down.global_position = pos
-		down.ctrl_pressed = ctrl
+		Utils.set_command_or_control_pressed(down, ctrl)
 		down.shift_pressed = shift
 		Input.parse_input_event(down)
 		await _tree.process_frame
@@ -481,7 +481,7 @@ func double_click(ctrl: bool = false, shift: bool = false) -> void:
 		up.pressed = false
 		up.position = pos
 		up.global_position = pos
-		up.ctrl_pressed = ctrl
+		Utils.set_command_or_control_pressed(up, ctrl)
 		up.shift_pressed = shift
 		Input.parse_input_event(up)
 		await _tree.process_frame
@@ -490,7 +490,7 @@ func double_click(ctrl: bool = false, shift: bool = false) -> void:
 	if shift:
 		_release_modifier_key(KEY_SHIFT)
 	if ctrl:
-		_release_modifier_key(KEY_CTRL)
+		_release_modifier_key(Utils.get_command_or_control_keycode())
 	await _tree.process_frame
 
 	_log_action("double_click", {"position": pos, "ctrl": ctrl, "shift": shift})
@@ -559,7 +559,7 @@ func scroll(pos: Vector2, direction: String = "in", ctrl: bool = false, shift: b
 	wheel.position = pos
 	wheel.global_position = pos
 	wheel.factor = factor if factor > 0 else 1.0
-	wheel.ctrl_pressed = ctrl
+	Utils.set_command_or_control_pressed(wheel, ctrl)
 	wheel.shift_pressed = shift
 	wheel.alt_pressed = alt
 	Input.parse_input_event(wheel)
@@ -574,7 +574,7 @@ func scroll(pos: Vector2, direction: String = "in", ctrl: bool = false, shift: b
 	wheel_release.pressed = false
 	wheel_release.position = pos
 	wheel_release.global_position = pos
-	wheel_release.ctrl_pressed = ctrl
+	Utils.set_command_or_control_pressed(wheel_release, ctrl)
 	wheel_release.shift_pressed = shift
 	wheel_release.alt_pressed = alt
 	Input.parse_input_event(wheel_release)
@@ -604,7 +604,7 @@ func press_key(keycode: int, shift: bool = false, ctrl: bool = false, mouse_pos:
 	event.keycode = keycode
 	event.pressed = true
 	event.shift_pressed = shift
-	event.ctrl_pressed = ctrl
+	Utils.set_command_or_control_pressed(event, ctrl)
 
 	# Set unicode for printable characters so TextEdit receives text input
 	var unicode_char = keycode_to_unicode(keycode, shift)

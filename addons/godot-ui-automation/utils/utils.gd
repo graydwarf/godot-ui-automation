@@ -62,6 +62,24 @@ const TOOLTIP_VIEW_FAILED_STEP = "View failed step"
 const TOOLTIP_COMPARE_SCREENSHOTS = "Compare screenshots"
 
 # =============================================================================
+# CROSS-PLATFORM UTILITIES
+# =============================================================================
+
+# Returns KEY_META on macOS (Cmd key), KEY_CTRL on other platforms
+static func get_command_or_control_keycode() -> int:
+	if OS.get_name() == "macOS":
+		return KEY_META
+	return KEY_CTRL
+
+# Sets the command-or-control modifier on an InputEventWithModifiers
+# On macOS sets meta_pressed, on other platforms sets ctrl_pressed
+static func set_command_or_control_pressed(event: InputEventWithModifiers, value: bool) -> void:
+	if OS.get_name() == "macOS":
+		event.meta_pressed = value
+	else:
+		event.ctrl_pressed = value
+
+# =============================================================================
 # FILE UTILITIES
 # =============================================================================
 
@@ -69,7 +87,7 @@ const TOOLTIP_COMPARE_SCREENSHOTS = "Compare screenshots"
 static func sanitize_filename(text: String) -> String:
 	# First convert to snake_case and replace spaces
 	var result = text.to_snake_case().replace(" ", "_")
-	# Remove characters invalid in filenames (Windows: \ / : * ? " < > |)
+	# Remove characters invalid in filenames (\ / : * ? " < > |)
 	result = result.replace("/", "_").replace("\\", "_")
 	result = result.replace(":", "_").replace("*", "_")
 	result = result.replace("?", "_").replace("\"", "_")
