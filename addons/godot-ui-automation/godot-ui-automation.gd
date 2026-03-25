@@ -904,7 +904,7 @@ func _input(event):
 				_recording.capture_event(event)
 		elif event is InputEventKey and event.pressed:
 			if _recording.capture_key_event(event):
-				_mark_key_recorded(event.keycode, event.ctrl_pressed, event.shift_pressed)
+				_mark_key_recorded(event.keycode, event.is_command_or_control_pressed(), event.shift_pressed)
 
 # Track keys for fallback detection (keys consumed before _input)
 var _last_key_state: Dictionary = {}
@@ -926,7 +926,7 @@ func _check_fallback_keys():
 	if not _recording:
 		return
 
-	var ctrl = Input.is_key_pressed(KEY_CTRL)
+	var ctrl = Input.is_key_pressed(Utils.get_command_or_control_keycode())
 	var shift = Input.is_key_pressed(KEY_SHIFT)
 
 	for keycode in FALLBACK_KEYS:

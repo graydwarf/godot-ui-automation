@@ -1072,7 +1072,7 @@ func capture_event(event: InputEvent) -> void:
 			mouse_down_pos = event.global_position
 			mouse_is_down = true
 			mouse_is_double_click = event.double_click
-			mouse_down_ctrl = event.ctrl_pressed
+			mouse_down_ctrl = event.is_command_or_control_pressed()
 			mouse_down_shift = event.shift_pressed
 		else:
 			var distance = event.global_position.distance_to(mouse_down_pos)
@@ -1208,7 +1208,7 @@ func capture_event(event: InputEvent) -> void:
 				"type": "scroll",
 				"direction": direction,
 				"pos": event.global_position,
-				"ctrl": event.ctrl_pressed,
+				"ctrl": event.is_command_or_control_pressed(),
 				"shift": event.shift_pressed,
 				"alt": event.alt_pressed,
 				"factor": event.factor,  # Scroll intensity/amount
@@ -1217,7 +1217,7 @@ func capture_event(event: InputEvent) -> void:
 			recorded_events.append(scroll_event)
 			_add_recording_step_row(scroll_event)
 			var mods = ""
-			if event.ctrl_pressed: mods += "Ctrl+"
+			if event.is_command_or_control_pressed(): mods += "Ctrl+"
 			if event.shift_pressed: mods += "Shift+"
 			if event.alt_pressed: mods += "Alt+"
 			print("[REC] %sScroll %s at %s (factor: %.2f)" % [mods, direction, event.global_position, event.factor])
@@ -1238,8 +1238,8 @@ func capture_key_event(event: InputEventKey) -> bool:
 	if _is_typing_in_hud():
 		return false
 
-	# Ctrl+B during drag = terminate drag segment (record drag but keep mouse down)
-	if event.ctrl_pressed and event.keycode == KEY_B and mouse_is_down:
+	# Ctrl+B (or Cmd+B on macOS) during drag = terminate drag segment (record drag but keep mouse down)
+	if event.is_command_or_control_pressed() and event.keycode == KEY_B and mouse_is_down:
 		terminate_drag_segment()
 		return true  # Consume Ctrl+B, don't record it
 
@@ -1249,7 +1249,7 @@ func capture_key_event(event: InputEventKey) -> bool:
 		"type": "key",
 		"keycode": event.keycode,
 		"shift": event.shift_pressed,
-		"ctrl": event.ctrl_pressed,
+		"ctrl": event.is_command_or_control_pressed(),
 		"mouse_pos": mouse_pos,
 		"time": time_offset
 	}
@@ -1258,7 +1258,7 @@ func capture_key_event(event: InputEventKey) -> bool:
 
 	var key_name = OS.get_keycode_string(event.keycode)
 	var mods = ""
-	if event.ctrl_pressed:
+	if event.is_command_or_control_pressed():
 		mods += "Ctrl+"
 	if event.shift_pressed:
 		mods += "Shift+"
